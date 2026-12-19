@@ -196,7 +196,7 @@ footer a{text-underline-offset:4px}
       <p class="lede">Crisp rim, soft middle, big pieces of dark chocolate. Pickup on Friday.</p>
       <div class="cta-row">
         <a class="btn" href="#order">Order for Friday</a>      </div>
-      <p class="hero-status mono" id="heroStatus">Orders open Sunday to Tuesday night</p>
+      <p class="hero-status mono" id="heroStatus">Orders open Friday night to Tuesday night</p>
     </div>
     <div class="hero-art">
       <img class="cookie" fetchpriority="high" decoding="async" src="hero.jpg" width="1100" height="1100" alt="A tray of freshly baked chocolate chip cookies with big pieces of dark chocolate">
@@ -266,7 +266,7 @@ footer a{text-underline-offset:4px}
       <span class="sec-label mono">Order</span>
       <h2>Fresh batch, <em>every friday.</em></h2>
       <p>Pickup on Friday, 12 to 3pm.</p>
-      <p class="status mono" id="status">Open Sunday to Tuesday night</p>
+      <p class="status mono" id="status">Open Friday night to Tuesday night</p>
       <div class="order-cta">
         <a class="btn" id="orderBtn" href="#order" target="_blank" rel="noopener">Place your order</a>
       </div>
@@ -287,20 +287,23 @@ footer a{text-underline-offset:4px}
 
 <script>
 (function(){
-  /* Google Form for weekly orders (opens Sunday 12:01am, closes Tuesday 11:59pm, Israel time) */
+  /* Google Form for weekly orders (opens Friday 11:59pm, closes Tuesday 11:59pm, Israel time) */
   var ORDER_URL='https://docs.google.com/forms/d/e/1FAIpQLSdAXwSRNwQkjg1tK-r-K9KTtOJaEtMuznFPAjhv94ythjIvsQ/viewform';
 
   var btn=document.getElementById('orderBtn'),status=document.getElementById('status'),hs=document.getElementById('heroStatus');
   var linked=ORDER_URL.indexOf('http')===0;
   var day='';
   try{day=new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Jerusalem'}).format(new Date());}catch(e){}
-  var isOpen=['Sun','Mon','Tue'].indexOf(day)>-1;
+  var hh=0,mm=0;
+  try{var tp=new Intl.DateTimeFormat('en-US',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Jerusalem'}).formatToParts(new Date());
+    tp.forEach(function(p){if(p.type==='hour')hh=parseInt(p.value,10)%24;if(p.type==='minute')mm=parseInt(p.value,10);});}catch(e){}
+  var isOpen=['Sat','Sun','Mon','Tue'].indexOf(day)>-1||(day==='Fri'&&hh===23&&mm>=59);
   if(linked){btn.href=ORDER_URL;}
   if(day){
     if(isOpen){status.textContent='Orders are open until Tuesday night';}
     else{
-      status.textContent='Orders are closed. Next ones open Sunday';
-      btn.textContent='Opens Sunday';
+      status.textContent='Orders are closed. Next ones open Friday night';
+      btn.textContent='Opens Friday night';
       btn.setAttribute('aria-disabled','true');
     }
     hs.textContent=status.textContent;
